@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHE3736 SA2 Practice</title>
+<meta name="description" content="Practice questions for the CHE3736 group comparative presentation: format, docking methods, statistics, ADME and toxicity, plus viva practice cards.">
+<style>
+  :root{
+    --red:#E30B09; --red-dark:#B00907; --indigo:#312455; --indigo-light:#453566;
+    --ink:#1b1b1b; --muted:#5c5c5c; --line:#e2e2e6; --bg:#ffffff; --panel:#f6f6f8;
+    --ok:#1b7a3d; --ok-bg:#eaf6ee; --bad:#C0120F; --bad-bg:#fdecec;
+    --sans:Arial,"Helvetica Neue",Helvetica,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--bg);line-height:1.5}
+  .wrap{max-width:860px;margin:0 auto;padding:0 16px}
+
+  header{background:var(--indigo);color:#fff;padding:28px 0 24px}
+  header h1{margin:0 0 6px;font-size:clamp(22px,4.4vw,32px);font-weight:900;letter-spacing:.3px;text-transform:uppercase;line-height:1.15}
+  header p{margin:0;font-size:15px;opacity:.92}
+  .crumb{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;opacity:.8;margin:0 0 10px}
+
+  main{padding:28px 0 64px}
+  h2{font-size:clamp(19px,3.2vw,24px);font-weight:900;text-transform:uppercase;color:var(--red);margin:0 0 6px;line-height:1.2}
+  .lede{color:var(--muted);margin:0 0 22px;font-size:15px}
+
+  .modes{display:flex;gap:8px;margin:0 0 26px;flex-wrap:wrap}
+  .modes button{flex:1 1 150px;padding:11px 14px;font:inherit;font-weight:700;cursor:pointer;
+    background:#fff;color:var(--indigo);border:2px solid var(--indigo);border-radius:6px}
+  .modes button[aria-pressed="true"]{background:var(--indigo);color:#fff}
+  .modes button:focus-visible,.topic:focus-visible,.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+  .topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;margin:0 0 22px}
+  .topic{text-align:left;padding:14px;border:2px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font:inherit}
+  .topic:hover{border-color:var(--indigo)}
+  .topic[aria-pressed="true"]{border-color:var(--red);background:#fff6f6}
+  .topic b{display:block;font-size:15px;margin-bottom:3px;color:var(--indigo)}
+  .topic span{font-size:13px;color:var(--muted)}
+  .topic em{font-style:normal;color:var(--ok);font-weight:700}
+
+  .btn{display:inline-block;padding:12px 22px;font:inherit;font-weight:700;border:0;border-radius:6px;
+    background:var(--red);color:#fff;cursor:pointer}
+  .btn:hover{background:var(--red-dark)}
+  .btn.ghost{background:#fff;color:var(--indigo);border:2px solid var(--indigo)}
+  .btn.ghost:hover{background:var(--panel)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+  .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:0 0 18px}
+  .bar i{display:block;height:100%;background:var(--red);width:0;transition:width .25s ease}
+  .meta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:0 0 8px}
+  .meta .tag{background:var(--panel);border-radius:4px;padding:2px 9px;font-weight:700;color:var(--indigo)}
+
+  .q{font-size:clamp(17px,2.8vw,21px);font-weight:700;margin:0 0 18px;line-height:1.35}
+  .q code{background:var(--panel);padding:1px 5px;border-radius:3px;font-size:.92em}
+  .opts{display:grid;gap:9px;margin:0 0 18px}
+  .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:13px 15px;
+    border:2px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font:inherit;font-size:15px;line-height:1.4}
+  .opt:hover:not([disabled]){border-color:var(--indigo);background:var(--panel)}
+  .opt .k{flex:0 0 24px;height:24px;border-radius:4px;background:var(--panel);color:var(--indigo);
+    font-weight:900;font-size:13px;display:grid;place-items:center}
+  .opt[disabled]{cursor:default;color:var(--ink);-webkit-text-fill-color:var(--ink);opacity:1}
+  .opt[disabled]:not(.correct):not(.wrong){color:var(--muted);-webkit-text-fill-color:var(--muted)}
+  .opt.correct{border-color:var(--ok);background:var(--ok-bg)}
+  .opt.correct .k{background:var(--ok);color:#fff}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.wrong .k{background:var(--bad);color:#fff}
+
+  .fb{border-left:5px solid var(--indigo);background:var(--panel);padding:13px 16px;border-radius:0 6px 6px 0;margin:0 0 18px;font-size:15px}
+  .fb b{display:block;margin-bottom:3px}
+  .fb.good b{color:var(--ok)} .fb.bad b{color:var(--bad)}
+
+  .card{border:2px solid var(--line);border-radius:10px;padding:20px;margin:0 0 16px}
+  .card h3{margin:0 0 10px;font-size:17px;color:var(--indigo)}
+  .answer{display:none;border-top:2px solid var(--line);margin-top:16px;padding-top:14px}
+  .answer.show{display:block}
+  .answer ul{margin:8px 0 0;padding-left:20px} .answer li{margin:0 0 7px;font-size:15px}
+  .answer .hd{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--red);font-weight:700}
+
+  .score{text-align:center;padding:10px 0 4px}
+  .score .big{font-size:clamp(44px,11vw,68px);font-weight:900;color:var(--red);line-height:1}
+  .score .sub{color:var(--muted);font-size:15px;margin-top:4px}
+  table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+  th{background:var(--indigo);color:#fff;font-size:12px;letter-spacing:.8px;text-transform:uppercase}
+  td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+  .miss{border-left:5px solid var(--bad);background:var(--bad-bg);padding:12px 15px;border-radius:0 6px 6px 0;margin:0 0 11px;font-size:14px}
+  .miss b{display:block;margin-bottom:4px}
+  .miss .ans{color:var(--ok);font-weight:700}
+
+  footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:13px;color:var(--muted)}
+  .hide{display:none!important}
+  .kbd{font-size:12px;color:var(--muted);margin-top:14px}
+  @media (max-width:520px){ .modes button{flex:1 1 100%} .kbd{display:none} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="crumb">CHE3736 &middot; Computational drug design</p>
+    <h1>SA2 presentation practice</h1>
+    <p>Questions of the kind you will be asked about your own drug, your methods and your group&rsquo;s comparison.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="modes" role="group" aria-label="Choose a mode">
+    <button id="mQuiz" aria-pressed="true">Practice questions</button>
+    <button id="mViva" aria-pressed="false">Viva practice cards</button>
+  </div>
+
+  <!-- ============ QUIZ: topic picker ============ -->
+  <section id="pick">
+    <h2>Choose a topic</h2>
+    <p class="lede">Each round picks up to ten questions at random and shuffles the answers, so it is worth repeating. Nothing is recorded or sent anywhere.</p>
+    <div class="topics" id="topicList" role="group" aria-label="Topics"></div>
+    <div class="row">
+      <button class="btn" id="start">Start</button>
+      <button class="btn ghost" id="selAll">Select all</button>
+    </div>
+    <p class="kbd">Tip: once started, press <b>1</b>&ndash;<b>4</b> to answer and <b>Enter</b> to continue.</p>
+  </section>
+
+  <!-- ============ QUIZ: question ============ -->
+  <section id="quiz" class="hide" aria-live="polite">
+    <div class="bar"><i id="prog"></i></div>
+    <div class="meta"><span id="counter"></span><span class="tag" id="topicTag"></span></div>
+    <p class="q" id="qText"></p>
+    <div class="opts" id="opts"></div>
+    <div id="fb"></div>
+    <div class="row"><button class="btn hide" id="next">Next question</button></div>
+  </section>
+
+  <!-- ============ QUIZ: results ============ -->
+  <section id="result" class="hide">
+    <h2>Round complete</h2>
+    <div class="score">
+      <div class="big" id="pct"></div>
+      <div class="sub" id="scoreLine"></div>
+    </div>
+    <table id="breakdown"><thead><tr><th>Topic</th><th class="n">Score</th></tr></thead><tbody></tbody></table>
+    <div id="review"></div>
+    <div class="row">
+      <button class="btn" id="again">Another round</button>
+      <button class="btn ghost" id="back">Change topics</button>
+    </div>
+  </section>
+
+  <!-- ============ VIVA ============ -->
+  <section id="viva" class="hide">
+    <h2>Viva practice cards</h2>
+    <p class="lede">Open questions of the kind asked in Part C. Answer out loud first, then reveal the points a good answer would cover. These are prompts, not model scripts &mdash; your answer must be about <em>your</em> drug and <em>your</em> results.</p>
+    <div id="cards"></div>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <p><b>CHE3736 SA2 presentation practice.</b> Revision aid only &mdash; it is not marked, and it does not replace the assessment brief on MyLearning. Any numbers in the questions are invented teaching examples, not results for any assigned drug.</p>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------ data */
+const TOPICS = [
+  {id:"format", name:"Format and expectations", blurb:"What SA2 asks of you and your group"},
+  {id:"methods", name:"Your docking methods",    blurb:"Preparation, grid, validation, poses"},
+  {id:"stats",   name:"Statistics",              blurb:"What your tests do and do not show"},
+  {id:"admet",   name:"ADME and toxicity",       blurb:"Reading and selecting predictions"}
+];
+
+const QUESTIONS = [
+/* ---- format ---- */
+{t:"format",q:"How much of the module mark does SA2 carry?",
+ o:["50%, the same as the Learning Log","25%","20%, with SA1 carrying 80%","It is formative only"],a:0,
+ e:"SA1 and SA2 are weighted equally at 50% each. A strong Learning Log will not carry a weak presentation."},
+{t:"format",q:"How long does each student speak in Part A?",
+ o:["Five minutes each","Ten minutes each","Two minutes each","However the group divides the total"],a:0,
+ e:"Five minutes per student, roughly 600–700 spoken words. That is about four or five slides, not twelve."},
+{t:"format",q:"Part B, the group synthesis, must finish with:",
+ o:["One justified class-level message","A conclusion from each student in turn","A summary of each drug's docking score","A list of the group's references"],a:0,
+ e:"The group must reach a single justified overall message about what comparing these drugs teaches you about designing and developing the class. Five individual conclusions is the commonest failure mode."},
+{t:"format",q:"In Part C, who is expected to answer questions about the methods in your Learning Log?",
+ o:["You, individually","Whoever in the group knows the answer","The group's nominated spokesperson","Nobody — Part C is about the group comparison only"],a:0,
+ e:"Part C tests individual understanding. You must be able to explain and defend the choices, methods, calculations, findings and limitations in your own Learning Log."},
+{t:"format",q:"The comparison matrix should be:",
+ o:["One shared table contrasting all of the group's drugs on a few meaningful dimensions","One table per student, shown in sequence","A list of each drug's binding energies","A summary of the whole class's ADME data"],a:0,
+ e:"One shared table, a few dimensions that actually discriminate between your drugs. Dimensions where every drug is identical tell the audience nothing."},
+{t:"format",q:"What are backup slides for?",
+ o:["Crediting sources and keeping extra figures and methods ready for questions","Padding the presentation if you finish early","Material you did not have time to rehearse","Repeating your conclusion in more detail"],a:0,
+ e:"References and backup slides let you credit sources and produce a figure or a method detail quickly when questioned. Index them so you can find one in seconds."},
+{t:"format",q:"Which of these is the clearest sign that Part B has not been done properly?",
+ o:["Five self-contained mini-presentations with a summary slide added at the end","A comparison table with only four dimensions","A conclusion that acknowledges uncertainty","Backup slides that are never used"],a:0,
+ e:"A synthesis compares and reaches a position. Disconnected mini-presentations with a summary stapled on is explicitly what the brief warns against."},
+
+/* ---- methods ---- */
+{t:"methods",q:"Your grid box should be centred on:",
+ o:["The binding site you identified, normally the co-crystallised ligand","The geometric centre of the whole protein","The largest cavity the software reports","The N-terminus of the chain you kept"],a:0,
+ e:"Centring on the co-crystallised ligand is what lets you say the pose is in the right pocket. If your ligand docks somewhere unexpected, check the grid centre first."},
+{t:"methods",q:"You redocked the reference ligand and got an RMSD of 2.3 Å against the crystal pose. The usual reading of that is:",
+ o:["Borderline at best — 2 Å is the conventional threshold for a successful redocking","A clear success, since it is under 3 Å","A failure so severe the structure must be wrong","Irrelevant, because RMSD does not measure pose accuracy"],a:0,
+ e:"Below about 2 Å is conventionally treated as reproducing the pose. At 2.3 Å you should say the protocol only approximately reproduced the crystal pose and be cautious about fine structural claims built on it."},
+{t:"methods",q:"Why redock the reference ligand at all?",
+ o:["To show the protocol can reproduce a known answer before you trust it on unknown ones","Because the software requires a reference run","To generate the grid parameter file","To calculate the estimated Ki"],a:0,
+ e:"It is the only validation step in the workflow. Without it, a binding energy for your analogue is a number from an unvalidated method."},
+{t:"methods",q:"Your analogue adds a chlorine, an atom type absent from the parent. What must you do?",
+ o:["Re-run AutoGrid for the new atom type, keeping the same box","Enlarge the grid box to accommodate the larger ligand","Re-centre the grid on the modified ligand","Nothing — AutoDock generates missing maps automatically"],a:0,
+ e:"A map is needed for every atom type, so AutoGrid must be re-run — but the centre, point counts and spacing must stay identical, or the comparison with the parent is lost."},
+{t:"methods",q:"A reported binding energy of −8.4 kcal/mol is best described as:",
+ o:["A predicted score from an empirical scoring function","A measured free energy of binding","A calculated enthalpy of the complex","An experimental dissociation constant converted to energy"],a:0,
+ e:"It is a model output with an error of roughly 2–3 kcal/mol in AutoDock's own documentation. Describing it as measured, experimental or confirmed is a common and costly error."},
+{t:"methods",q:"Which must be identical between your parent and analogue dockings for the comparison to mean anything?",
+ o:["Receptor, grid centre, box size, spacing and search settings","Only the receptor","Only the number of genetic algorithm runs","Only the ligand preparation method"],a:0,
+ e:"If everything else is held constant, a difference in score can be attributed to the structural change. If the protocol moved too, it cannot."},
+{t:"methods",q:"The estimated inhibition constant AutoDock reports is:",
+ o:["Derived from the predicted binding energy, so it carries the same uncertainty","An experimental Ki from the PDB entry","A measured IC50 for the complex","Independent confirmation of the docking score"],a:0,
+ e:"It is the same number expressed differently. Quoting it as though it were a second, independent result overstates your evidence."},
+{t:"methods",q:"The population of the top cluster tells you:",
+ o:["How reproducibly the search found that pose","How tightly the ligand binds","How many hydrogen bonds the pose makes","How close the pose is to the crystal structure"],a:0,
+ e:"It is a measure of convergence. A best score from a cluster of one run out of twenty-five is much weaker evidence than the same score from a cluster of twenty."},
+{t:"methods",q:"You removed the crystallographic waters before docking. A fair thing to say about that is:",
+ o:["Any water-mediated bridge in the real complex cannot be reproduced by the model","It has no effect, since waters are not part of the protein","It improves accuracy in all cases","It only matters for membrane proteins"],a:0,
+ e:"Removing waters is a normal, defensible simplification — but it is a simplification, and if a published complex relies on a bridging water you should say that your model cannot represent it."},
+{t:"methods",q:"Gasteiger partial charges are:",
+ o:["Empirically estimated values, not the true electronic distribution","Measured from the crystal structure","Calculated from first principles quantum mechanics","Taken from the PDB file"],a:0,
+ e:"They are a fast empirical approximation. Naming the charge model and acknowledging it as an estimate is a straightforward way to show you understand the assumption."},
+{t:"methods",q:"Which is a legitimate reason a docked pose may differ from the crystal pose even with a good score?",
+ o:["The receptor was held rigid, so induced fit cannot be reproduced","The crystal structure must be incorrect","The ligand was prepared with too many hydrogens","Docking always reproduces the crystal pose exactly"],a:0,
+ e:"A rigid receptor, approximate scoring, assumed protonation states and no explicit solvent are all reasons. Naming one specifically is a much better answer than 'docking is approximate'."},
+{t:"methods",q:"You are asked why you used 25 genetic algorithm runs. The strongest answer is:",
+ o:["It was the agreed protocol, applied identically to every compound, and the cluster populations show whether it converged","It is the software default","More runs would not change anything","Twenty-five is the statistically required minimum"],a:0,
+ e:"What matters is that the sampling was adequate and identical across compounds. Cluster populations are your evidence for whether it converged — point at them."},
+
+/* ---- stats ---- */
+{t:"stats",q:"The 25 docking runs for one compound are best described as:",
+ o:["Repeated samples of one stochastic search","Twenty-five independent experiments","Twenty-five different binding sites","Replicate measurements of binding affinity"],a:0,
+ e:"They sample the same calculation repeatedly. Treating them as independent experiments overstates what a significant p-value means."},
+{t:"stats",q:"Your Mann–Whitney test gives p = 0.03. That establishes:",
+ o:["The score distributions differ under this scoring function","That the analogue binds more strongly than the parent","That the analogue would be more potent in a cell assay","That the difference is biologically meaningful"],a:0,
+ e:"A significant result tells you the model scored the two compounds differently. It says nothing about real binding, and nothing about potency in a biological system."},
+{t:"stats",q:"Your descriptive statistics table reports a standard deviation of −0.53 kcal/mol. This means:",
+ o:["There is an error — a standard deviation cannot be negative","The energies are below zero, so the SD is too","The distribution is left-skewed","The mean was subtracted the wrong way round, which is acceptable"],a:0,
+ e:"A standard deviation is a root of a sum of squares and is never negative. It usually means a sign was carried over from the mean column."},
+{t:"stats",q:"You used a non-parametric test rather than ANOVA. The reason you should be able to give is:",
+ o:["The distributions failed a normality test, and you can name the test and report its result","Non-parametric tests are always safer","The sample size was too small for ANOVA","AutoDock output is always non-normal"],a:0,
+ e:"Stating 'it failed normality' is not enough on its own. Name the test, report the statistic or p-value and say which compounds failed, or the choice cannot be checked."},
+{t:"stats",q:"In a Tukey interval plot, an interval that does not cross zero means:",
+ o:["That pair of compounds differs significantly","That pair of compounds is equivalent","The data are normally distributed","The comparison is unreliable"],a:0,
+ e:"An interval excluding zero is a significant pairwise difference. The grouping letters give you the same information in another form."},
+{t:"stats",q:"Your table says N = 50 but you listed 36 energies. What follows?",
+ o:["Every statistic in the table is unreliable until the discrepancy is resolved","It is a rounding issue and can be ignored","The missing values can be interpolated","N refers to something different and both can be right"],a:0,
+ e:"Means, SDs and p-values all depend on N. A mismatch between the stated N and the data shown is one of the quickest things a marker or questioner will spot."},
+{t:"stats",q:"Reporting a mean binding energy is most defensible when you also give:",
+ o:["N and a measure of spread such as SD or IQR","The best single score","The software version only","The estimated Ki"],a:0,
+ e:"A mean on its own hides whether the search converged. A compound with the best single score can be the most variable across runs."},
+
+/* ---- admet ---- */
+{t:"admet",q:"On the BOILED-Egg plot, a compound in the yellow yolk is predicted to:",
+ o:["Cross the blood–brain barrier","Be well absorbed from the gut only","Be a P-glycoprotein substrate","Be poorly soluble"],a:0,
+ e:"The yolk is predicted BBB permeation; the white is predicted gastrointestinal absorption. For a peripherally acting drug, landing in the yolk is an adverse finding, not a good one."},
+{t:"admet",q:"SwissADME predicting your compound as a CYP3A4 inhibitor tells you:",
+ o:["It is structurally likely to inhibit that isoform, which is a drug-interaction signal","That CYP3A4 metabolises your compound","That your compound will be rapidly cleared","That the compound is hepatotoxic"],a:0,
+ e:"Inhibitor and substrate are different things, and this is a common confusion. Published prescribing information may contradict the prediction — and that contradiction is itself a useful result worth reporting."},
+{t:"admet",q:"A PAINS or Brenk structural alert means:",
+ o:["A substructure worth investigating has been flagged","The compound is proven to be toxic","The compound cannot be synthesised","The prediction failed"],a:0,
+ e:"Alerts flag groups that may be reactive, unstable or assay-interfering. They are a prompt to look, not a verdict — and you should check whether your own modification introduced one."},
+{t:"admet",q:"ProTox marks a result 'Below Threshold'. That means:",
+ o:["The prediction probability is under 0.7, so confidence is low","The compound is predicted inactive","The model could not run","The compound is below the toxic dose"],a:0,
+ e:"Report it, state the probability, and say it sits outside the model's confident range. Do not build an argument on it."},
+{t:"admet",q:"A low prediction accuracy on the ProTox acute toxicity panel indicates:",
+ o:["Your compound is unlike the compounds the model was trained on","The LD50 is low","The compound is safe","The model used too few endpoints"],a:0,
+ e:"It is a statement about similarity to the training data — the applicability domain. A confident-looking LD50 with low prediction accuracy deserves an explicit caveat."},
+{t:"admet",q:"Cytotoxicity is predicted active for an anticancer compound. The right reading is:",
+ o:["It may be the intended effect, so it must be interpreted in context","It is automatically an adverse finding","The prediction must be wrong","It means the compound is unsuitable for development"],a:0,
+ e:"Context decides whether a prediction is a liability. Reporting cytotoxicity as a problem for a cytotoxic drug shows the output was not thought about."},
+{t:"admet",q:"An analogue scores better in docking but is predicted to have low GI absorption and to be a P-gp substrate. The fair conclusion is:",
+ o:["It is not straightforwardly a better candidate, and the trade-off should be stated","It is the best candidate, because binding comes first","It should be discarded immediately","The docking result must be wrong"],a:0,
+ e:"This integration is exactly what the Learning Log and the presentation are testing. A conclusion that ranks compounds on docking score alone ignores whether the drug can reach its target."},
+{t:"admet",q:"Which approach to reporting ADME data is expected?",
+ o:["Select the properties that matter for your drug and class, and justify the selection","Report every property the tool returns","Report only the properties that support your hypothesis","Report only the properties your group agreed to leave out"],a:0,
+ e:"You were advised against reporting all values indiscriminately. Marks come from the selection and its justification, and for SA2 the selection should be agreed across the group so the comparison is consistent."}
+];
+
+const VIVA = [
+ {q:"Why did you choose that PDB structure?",
+  p:["Name the structure, the receptor and the co-crystallised ligand","Say why it suited your drug: the right target, the right ligand bound, usable resolution",
+     "Name the caveats honestly: species, construct, mutation, missing loops, prodrug or active-metabolite status","Say what you would have preferred if it existed"]},
+ {q:"How do you know your ligand docked into the right pocket?",
+  p:["The grid was centred on the co-crystallised ligand, so the search space was the known site","The redocked reference pose reproduced the crystallographic contacts",
+     "Name one or two residues your pose contacts that the published complex also reports","Acknowledge what this does not rule out: a second site would need a blind docking run"]},
+ {q:"What does your validation RMSD actually tell us?",
+  p:["State the value and what it was measured against","Say whether it meets the conventional threshold of about 2 Å",
+     "Explain what it validates: the protocol's ability to reproduce a known pose, not the accuracy of any score","If it was poor, say so and say what you did about it"]},
+ {q:"Talk me through why you designed your two analogues.",
+  p:["Name the region of the parent that interacted weakly, and the neighbouring residue or heteroatom you were aiming at",
+     "State each modification and the interaction you expected it to form","Say what you predicted would happen to binding and to properties",
+     "Say whether the result matched the hypothesis — including if it did not"]},
+ {q:"Your analogue scored better. Does it bind more strongly?",
+  p:["Distinguish the predicted score from real binding affinity","Give the size of the difference and compare it with the scoring function's own error",
+     "Bring in the spread across runs and the cluster populations","Say what experiment would actually answer the question"]},
+ {q:"What does your p-value tell us about binding?",
+  p:["Name the test and the comparison it was run on","State what is being compared: distributions of docking scores under one scoring function",
+     "Say what it does not establish: real affinity, potency, or biological relevance","Note that the runs are repeated samples of one search, not independent experiments"]},
+ {q:"Why did you select those ADME properties and not others?",
+  p:["Start from what your drug has to do: route of administration, where it acts, how it is cleared",
+     "Link each selected property to that: absorption, BBB penetration where relevant, efflux, interaction risk",
+     "Say which properties you judged irrelevant and why","Mention that your group agreed the set so the comparison is consistent"]},
+ {q:"Your compound is predicted to inhibit four CYP isoforms. What do you conclude?",
+  p:["State it as a predicted drug-interaction signal, not established metabolism","Distinguish inhibitor from substrate",
+     "Check it against what is known clinically for the drug, if anything is published","If prediction and clinical evidence disagree, say so — that is a finding"]},
+ {q:"Did your modifications improve the compound overall?",
+  p:["Answer the question directly before justifying it","Weigh binding, absorption and safety together rather than in sequence",
+     "Name the trade-off explicitly if there is one","Commit to which you would take forward, and say what would change your mind"]},
+ {q:"What is the biggest limitation of your work?",
+  p:["Choose one and be specific, rather than listing everything","Explain how it affects the particular conclusion you drew",
+     "Avoid generic statements like 'docking is approximate' without saying why it matters here","Give one realistic next experiment that would test it"]},
+ {q:"How comparable are your results to the others in your group?",
+  p:["Say plainly that scores from different receptors, grids and protocols are not directly comparable",
+     "Identify what is comparable: the direction of change between each parent and its own analogues",
+     "Note that ADME and toxicity predictions are more comparable, coming from the same tool",
+     "Say what the group would have to standardise to compare scores properly"]},
+ {q:"What does your group's comparison actually teach us about this drug class?",
+  p:["Give the group's single message in one sentence","Support it with the dimension of the comparison matrix that carries it",
+     "Name the trade-off the class as a whole reveals","Acknowledge the main uncertainty in the comparison"]},
+ {q:"Why did you keep that chain and discard the others?",
+  p:["Name the chain you kept and say it contained the ligand and the complete binding site",
+     "Say what you removed: other chains, non-standard residues, waters, ions","Say whether anything you removed could participate in binding",
+     "If a neighbouring chain contributes to the site, say how that limits your model"]},
+ {q:"Where does this drug sit in its class, and why does that matter?",
+  p:["Place it: first-in-class, follow-on, or a structural departure","Name the feature the class conserves and what your drug varies",
+     "Connect that to a development or safety consequence","Link it to the comparison your group is making"]}
+];
+
+/* ------------------------------------------------------------------ util */
+const $ = id => document.getElementById(id);
+const shuffle = a => { const c=a.slice(); for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];} return c; };
+const topicName = id => (TOPICS.find(t=>t.id===id)||{}).name || id;
+const ROUND = 10;
+
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+
+let selected = new Set(TOPICS.map(t=>t.id));
+let round = [], idx = 0, answered = false, results = [];
+
+/* ------------------------------------------------------------- topic UI */
+function renderTopics(){
+  $("topicList").innerHTML = "";
+  TOPICS.forEach(t => {
+    const n = QUESTIONS.filter(q=>q.t===t.id).length;
+    const best = store.get("best_"+t.id);
+    const b = document.createElement("button");
+    b.className = "topic";
+    b.type = "button";
+    b.setAttribute("aria-pressed", selected.has(t.id));
+    b.innerHTML = `<b>${t.name}</b><span>${t.blurb} &middot; ${n} questions` +
+                  (best!=null ? ` &middot; <em>best ${best}%</em>` : ``) + `</span>`;
+    b.onclick = () => {
+      if(selected.has(t.id)) selected.delete(t.id); else selected.add(t.id);
+      if(selected.size===0) selected.add(t.id);
+      renderTopics();
+    };
+    $("topicList").appendChild(b);
+  });
+  $("start").disabled = selected.size === 0;
+}
+
+/* ----------------------------------------------------------------- quiz */
+function startRound(){
+  const pool = QUESTIONS.filter(q => selected.has(q.t));
+  round = shuffle(pool).slice(0, Math.min(ROUND, pool.length)).map(q => {
+    const order = shuffle(q.o.map((text,i)=>({text, correct:i===q.a})));
+    return {...q, order};
+  });
+  idx = 0; results = [];
+  $("pick").classList.add("hide"); $("result").classList.add("hide"); $("quiz").classList.remove("hide");
+  renderQ();
+}
+
+function renderQ(){
+  answered = false;
+  const q = round[idx];
+  $("counter").textContent = `Question ${idx+1} of ${round.length}`;
+  $("topicTag").textContent = topicName(q.t);
+  $("prog").style.width = `${((idx+0.5)/round.length)*100}%`;
+  $("qText").textContent = q.q;
+  $("fb").innerHTML = "";
+  $("next").classList.add("hide");
+
+  const box = $("opts"); box.innerHTML = "";
+  q.order.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.type = "button";
+    b.innerHTML = `<span class="k">${i+1}</span><span>${opt.text}</span>`;
+    b.onclick = () => choose(i);
+    box.appendChild(b);
+  });
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function choose(i){
+  if(answered) return;
+  answered = true;
+  const q = round[idx];
+  const btns = [...$("opts").children];
+  const right = q.order.findIndex(o=>o.correct);
+  btns.forEach((b,j) => {
+    b.disabled = true;
+    if(j===right) b.classList.add("correct");
+    else if(j===i) b.classList.add("wrong");
+  });
+  $("prog").style.width = `${((idx+1)/round.length)*100}%`;
+  const ok = i===right;
+  results.push({t:q.t, ok, q:q.q, correct:q.order[right].text, e:q.e});
+  $("fb").innerHTML = `<div class="fb ${ok?'good':'bad'}"><b>${ok?'Correct':'Not quite'}</b>${q.e}</div>`;
+  $("next").classList.remove("hide");
+  $("next").textContent = (idx === round.length-1) ? "See results" : "Next question";
+  $("next").focus();
+}
+
+function next(){
+  if(!answered) return;
+  if(idx === round.length-1) finish();
+  else { idx++; renderQ(); }
+}
+
+function finish(){
+  $("prog").style.width = "100%";
+  const n = results.length, c = results.filter(r=>r.ok).length;
+  const pct = Math.round(100*c/n);
+  $("pct").textContent = pct + "%";
+  $("scoreLine").textContent = `${c} of ${n} correct`;
+
+  const tb = $("breakdown").querySelector("tbody"); tb.innerHTML = "";
+  [...new Set(results.map(r=>r.t))].forEach(t => {
+    const rs = results.filter(r=>r.t===t), got = rs.filter(r=>r.ok).length;
+    const p = Math.round(100*got/rs.length);
+    const prev = store.get("best_"+t);
+    if(prev==null || p>prev) store.set("best_"+t, p);
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${topicName(t)}</td><td class="n">${got} / ${rs.length}</td>`;
+    tb.appendChild(tr);
+  });
+
+  const miss = results.filter(r=>!r.ok);
+  $("review").innerHTML = miss.length
+    ? `<h2 style="margin-top:26px">Worth another look</h2>` + miss.map(r =>
+        `<div class="miss"><b>${r.q}</b><span class="ans">${r.correct}</span><br>${r.e}</div>`).join("")
+    : `<div class="fb good" style="margin-top:22px"><b>All correct</b>Try another topic, or move on to the viva practice cards — those are the ones that need saying out loud.</div>`;
+
+  $("quiz").classList.add("hide"); $("result").classList.remove("hide");
+  renderTopics();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ----------------------------------------------------------------- viva */
+function renderViva(){
+  $("cards").innerHTML = "";
+  VIVA.forEach((v,i) => {
+    const d = document.createElement("div");
+    d.className = "card";
+    d.innerHTML =
+      `<h3>${i+1}. ${v.q}</h3>
+       <button class="btn ghost" type="button" aria-expanded="false">Show what a good answer covers</button>
+       <div class="answer"><span class="hd">A good answer covers</span><ul>${v.p.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+    const btn = d.querySelector("button"), ans = d.querySelector(".answer");
+    btn.onclick = () => {
+      const open = ans.classList.toggle("show");
+      btn.setAttribute("aria-expanded", open);
+      btn.textContent = open ? "Hide" : "Show what a good answer covers";
+    };
+    $("cards").appendChild(d);
+  });
+}
+
+/* ----------------------------------------------------------------- mode */
+function setMode(viva){
+  $("mQuiz").setAttribute("aria-pressed", !viva);
+  $("mViva").setAttribute("aria-pressed", viva);
+  ["pick","quiz","result"].forEach(s => $(s).classList.add("hide"));
+  $("viva").classList.toggle("hide", !viva);
+  if(!viva) $("pick").classList.remove("hide");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ----------------------------------------------------------------- wire */
+$("start").onclick = startRound;
+$("again").onclick = startRound;
+$("next").onclick = next;
+$("back").onclick = () => { $("result").classList.add("hide"); $("pick").classList.remove("hide"); };
+$("selAll").onclick = () => { selected = new Set(TOPICS.map(t=>t.id)); renderTopics(); };
+$("mQuiz").onclick = () => setMode(false);
+$("mViva").onclick = () => setMode(true);
+
+document.addEventListener("keydown", e => {
+  if($("quiz").classList.contains("hide")) return;
+  if(e.key>="1" && e.key<="4"){
+    const b = $("opts").children[+e.key-1];
+    if(b && !b.disabled) b.click();
+  } else if(e.key==="Enter" && answered){ next(); }
+});
+
+renderTopics();
+renderViva();
+</script>
+</body>
+</html>
